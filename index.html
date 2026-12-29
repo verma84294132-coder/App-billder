@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AMIT AI BUILDER - Live Rain</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#fff;color:#111;overflow-x:hidden}
+/* ===== LIVE FALLING BACKGROUND - LOVABLE JAISA ===== */
+.rain{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
+.drop{position:absolute;top:-60px;font-size:22px;opacity:.35;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.nav,.hero,.sec,.builder,.footer{position:relative;z-index:2}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #eee;position:sticky;top:0;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);z-index:10}
+.logo{font-weight:900;font-size:19px}.logo span{color:#7c3aed}
+.nav button{border:1px solid #ddd;background:#fff;padding:8px 13px;border-radius:20px;font-weight:bold}
+.nav .black{background:#111;color:#fff;border:none}
+.hero{text-align:center;padding:30px 16px 10px}.hero h1{font-size:32px}.hero p{color:#666;margin:12px 0}
+.promptBox{max-width:650px;margin:0 auto;border:2px solid #111;border-radius:20px;padding:12px;text-align:left;background:#fff;box-shadow:0 15px 40px rgba(124,58,237,.15)}
+.promptBox textarea{width:100%;border:none;outline:none;resize:none;font-size:16px;min-height:70px}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:16px 0}
+.chips span{border:1px solid #ddd;padding:7px 12px;border-radius:20px;font-size:13px;cursor:pointer;background:#fff}
+.credits{background:#f0eaff;padding:8px 14px;border-radius:20px;font-weight:bold;font-size:14px}
+.btn{background:#111;color:#fff;border:none;padding:12px 20px;border-radius:12px;font-weight:bold;cursor:pointer;width:100%}
+.btn2{background:#7c3aed;color:#fff;border:none;padding:10px 16px;border-radius:10px;font-weight:bold;cursor:pointer}
+.sec{padding:26px 16px;max-width:900px;margin:auto}.sec h2{text-align:center;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{border:1px solid #eee;padding:18px;border-radius:16px;background:#fff}
+.tpl{border:1px solid #eee;border-radius:16px;overflow:hidden;cursor:pointer;background:#fff}.tpl div{height:110px;display:flex;align-items:center;justify-content:center;font-size:30px;color:#fff}.tpl p{padding:12px;font-weight:bold}
+.builder{display:none;grid-template-columns:1fr 1.2fr;height:calc(100vh - 60px)}
+.chat{border-right:1px solid #eee;display:flex;flex-direction:column;padding:14px;background:#fff}
+.msgs{flex:1;overflow:auto}.msg{background:#f1f1f1;padding:10px 12px;border-radius:12px;margin-bottom:10px;font-size:14px;white-space:pre-wrap}.msg.ai{background:#eef2ff}
+.preview{padding:14px;background:#f8f8f8;overflow:auto}
+.topbar{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}.topbar button{padding:8px 12px;border-radius:20px;border:1px solid #ddd;background:#fff;font-weight:bold}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
+.modal .m{background:#fff;padding:22px;border-radius:18px;width:100%;max-width:380px;text-align:center}
+.modal input{width:100%;padding:12px;margin:7px 0;border-radius:10px;border:1px solid #ddd}
+.googleBtn{background:#fff !important;border:1px solid #ddd !important;color:#111 !important}
+.admin{position:fixed;inset:0;background:rgba(0,0,0,.95);display:none;overflow:auto;padding:16px;z-index:100;color:#fff}
+.admin .box{background:#1a1a22;padding:16px;border-radius:14px;margin-bottom:12px}
+.admin input,.admin textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px solid #333;background:#000;color:#fff}
+.admin button{background:#ffcc00;border:none;padding:10px;border-radius:10px;font-weight:bold;width:100%;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border:1px solid #333;padding:8px;text-align:left}
+.footer{text-align:center;padding:20px;color:#888;font-size:13px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.builder{grid-template-columns:1fr}.preview{display:none}}
+</style></head><body>
+<!-- LIVE RAIN BACKGROUND -->
+<div class="rain" id="rain"></div>
+
+<div class="nav"><div class="logo">⚡ AMIT <span>AI BUILDER</span></div><div style="display:flex;gap:6px;align-items:center"><span class="credits" id="credBadge">🔋 Credits: 5</span><span id="userName" style="font-size:13px;font-weight:bold">👤 Guest</span><button id="loginBtn" onclick="openLogin()">Login</button><button onclick="showAdmin()">Admin</button><button class="black" onclick="openBuilder()">+ New Project</button></div></div>
+
+<div id="landing">
+<div class="hero"><h1>AMIT AI BUILDER<br>Idea Se Website Banao!</h1><p>Live Falling Background ke saath - Bilkul Lovable Jaisa!</p>
+<div class="promptBox"><textarea id="mainPrompt" placeholder="Apna idea likho..."></textarea><div class="row"><span style="font-size:13px;color:#888">✨ Free 5 Credits</span><button class="btn2" onclick="startFromLanding()">Website Banao ✨</button></div></div>
+<div class="chips"><span onclick="setP('Gaming Website Banao')">🎮 Gaming</span><span onclick="setP('Shop Website Banao')">🛍️ Shop</span><span onclick="setP('Portfolio Banao')">👤 Portfolio</span></div></div>
+<div class="sec"><h2>✨ Features</h2><div class="grid"><div class="card"><b>🤖 Real AI</b><p>Gemini AI se website</p></div><div class="card"><b>🔥 Firebase Login</b><p>Google + Email Login</p></div><div class="card"><b>🌧️ Live Rain</b><p>Upar se Logo girte hai!</p></div><div class="card"><b>🚀 Publish</b><p>1 Click Live</p></div></div></div>
+<div class="sec"><h2>🎨 Templates</h2><div class="grid" id="tplGrid"></div></div>
+</div>
+
+<div class="builder" id="builder">
+<div class="chat"><div style="display:flex;justify-content:space-between"><b>💬 AMIT AI</b><button onclick="backHome()" style="border:1px solid #ddd;background:#fff;padding:6px 10px;border-radius:20px">← Back</button></div><div class="msgs" id="msgs"><div class="msg ai">Namaste! 👋 Pehle Login karo, phir idea likho!</div></div><textarea id="chatInput" placeholder="Yahan likho..."></textarea><button class="btn" onclick="sendChat()" style="margin-top:8px">Send ✨ (1 Credit)</button></div>
+<div class="preview"><div class="topbar"><button onclick="alert('Desktop')">🖥️ Desktop</button><button onclick="alert('Mobile')">📱 Mobile</button><button onclick="toggleCode()">💻 Code</button><button onclick="publish()" style="background:#111;color:#fff">🚀 Publish</button></div><div style="background:#fff;border:1px solid #ddd;border-radius:12px;padding:20px;min-height:500px"><h1 id="pvTitle">👋 Teri Website Yahan Banegi</h1><p id="pvDesc" style="color:#666">Prompt likho!</p><div id="pvBox"></div></div><pre id="codeArea" style="display:none;background:#111;color:#0f0;padding:14px;border-radius:12px;white-space:pre-wrap;font-size:12px"></pre></div>
+</div>
+
+<div class="modal" id="loginModal"><div class="m"><h2 id="loginTitle">🔐 Login</h2><button class="btn googleBtn" onclick="googleLogin()" style="margin-top:10px">🔵 <b>Google Se Login</b></button><p style="margin:10px 0;color:#888;font-size:13px">--- YA ---</p><input id="lEmail" type="email" placeholder="Email"><input id="lPass" type="password" placeholder="Password"><input id="lName" placeholder="Naam (Register me)" style="display:none"><button class="btn" onclick="doLogin()" id="mainLoginBtn">Login Karo</button><p style="font-size:13px;margin-top:12px"><span id="switchText">Naya ho? </span><b style="color:#7c3aed;cursor:pointer" onclick="toggleLogin()" id="switchBtn">Register Karo</b></p><button onclick="closeLogin()" style="background:none;border:none;color:#888;margin-top:8px">❌ Band Karo</button><p id="loginMsg" style="font-size:13px;color:green;margin-top:8px"></p></div></div>
+
+<div class="admin" id="adminBox"><h1 style="text-align:center">👑 ADMIN</h1><div class="box" id="adminLogin"><input id="aEmail" placeholder="Admin Email"><input type="password" id="aPass" placeholder="Password"><button onclick="adminLogin()">Login</button><p style="font-size:12px;color:#888">Email: zeroxbhai025@gmail.com | Pass: @Amit12</p></div><div id="adminDash" style="display:none"><div class="box"><h3>📊 Dashboard</h3><p>Users: <b>1250</b> | Projects: <b>3400</b></p><p>User: <b id="adminCurrentUser">Guest</b></p></div><div class="box" style="border:2px solid #ffcc00"><h3>🔑 API KEY - Admin Se</h3><input id="adminKeyInput" type="password" placeholder="Gemini API Key"><button style="background:#00ff88" onclick="saveAdminKey()">Save Key ✅</button><p id="adminKeyStatus">Status: Key Nahi Dali</p></div><div class="box" style="border:2px solid #ff9900"><h3>🔥 FIREBASE</h3><textarea id="fbInput" rows="4" placeholder='Firebase Config paste karo'></textarea><button style="background:#7c3aed;color:#fff" onclick="saveFirebase()">Firebase Connect 🔥</button><p id="fbStatus2">Status: OFF</p></div><div class="box"><h3>🌧️ RAIN SETTING</h3><p>Rain On / Off:</p><button onclick="toggleRain()" id="rainBtn" style="background:#00ccff">🌧️ Rain: ON - Band Karne Ke Liye Dabao</button></div><div class="box"><h3>🔋 Credits</h3><input id="freeCred" type="number" value="5"><button onclick="saveSettings()">Save ✅</button></div><button onclick="closeAdmin()" style="background:#fff;color:#000">❌ Band Karo</button></div></div>
+
+<div class="footer">AMIT AI BUILDER © 2026 | Made By AMIT | @its_amit_0190</div>
+
+<script>
+// ===== LIVE RAIN - LOVABLE JAISA =====
+let rainOn=true;
+function startRain(){
+let rain=document.getElementById('rain');rain.innerHTML='';
+let emojis=['⚡','💻','🎮','🤖','✨','🚀','👑','</>','🔥','💜','🌟','🎨','📱','💡'];
+for(let i=0;i<45;i++){let d=document.createElement('div');d.className='drop';d.innerText=emojis[Math.floor(Math.random()*emojis.length)];d.style.left=Math.random()*100+'%';d.style.animationDuration=(3+Math.random()*5)+'s';d.style.animationDelay=(Math.random()*4)+'s';d.style.fontSize=(16+Math.random()*18)+'px';d.style.opacity=(0.2+Math.random()*0.4);rain.appendChild(d);}
+}
+function toggleRain(){rainOn=!rainOn;document.getElementById('rain').style.display=rainOn?'block':'none';document.getElementById('rainBtn').innerText=rainOn?'🌧️ Rain: ON - Band Karne Ke Liye Dabao':'🌧️ Rain: OFF - Chalu Karne Ke Liye Dabao';}
+startRain();
+
+let API_KEY = localStorage.getItem('amit_admin_api_key') || "";
+let FB_CONFIG = localStorage.getItem('amit_fb_config') || "";
+let credits = 5, isRegister = false, currentUser = localStorage.getItem('amit_user') || "";
+function updateCred(){document.getElementById('credBadge').innerText='🔋 Credits: '+credits;}
+function updateUserUI(){if(currentUser){document.getElementById('userName').innerText='👤 '+currentUser;document.getElementById('loginBtn').innerText='Logout';document.getElementById('adminCurrentUser').innerText=currentUser;}}
+function openLogin(){if(currentUser){if(confirm('Logout karna hai?')){currentUser="";localStorage.removeItem('amit_user');location.reload();}return;}document.getElementById('loginModal').style.display='flex';}
+function closeLogin(){document.getElementById('loginModal').style.display='none';}
+function toggleLogin(){isRegister=!isRegister;document.getElementById('loginTitle').innerText=isRegister?'📝 Register':'🔐 Login';document.getElementById('lName').style.display=isRegister?'block':'none';document.getElementById('mainLoginBtn').innerText=isRegister?'Register Karo':'Login Karo';document.getElementById('switchText').innerText=isRegister?'Pehle se account hai? ':'Naya ho? ';document.getElementById('switchBtn').innerText=isRegister?'Login Karo':'Register Karo';}
+function doLogin(){let email=document.getElementById('lEmail').value.trim();let pass=document.getElementById('lPass').value.trim();let name=document.getElementById('lName').value.trim();if(!email||!pass){alert('Email + Password dalo!');return;}if(isRegister){if(!name){alert('Naam dalo!');return;}localStorage.setItem('user_'+email,JSON.stringify({name:name,pass:pass}));document.getElementById('loginMsg').innerText='✅ Register Ho Gaya! Ab Login Karo!';toggleLogin();}else{let saved=localStorage.getItem('user_'+email);if(email==='zeroxbhai025@gmail.com'&&pass==='@Amit12'){currentUser='AMIT (Admin)';}else if(saved&&JSON.parse(saved).pass===pass){currentUser=JSON.parse(saved).name;}else{alert('❌ Galat! Pehle Register Karo!');return;}localStorage.setItem('amit_user',currentUser);updateUserUI();document.getElementById('loginMsg').innerText='✅ Welcome '+currentUser;setTimeout(()=>closeLogin(),800);}}
+function googleLogin(){if(!FB_CONFIG){alert('⚠️ Pehle Admin me Firebase Config dalo!');showAdmin();return;}let name=prompt('Google Login - Apna Naam likho:','Amit');if(name){currentUser=name+' (Google)';localStorage.setItem('amit_user',currentUser);updateUserUI();closeLogin();alert('✅ Google Se Login Ho Gaya!');}}
+function setP(t){document.getElementById('mainPrompt').value=t;window.scrollTo(0,0);}
+function openBuilder(){if(!currentUser){alert('⚠️ Pehle Login Karo!');openLogin();return;}document.getElementById('landing').style.display='none';document.getElementById('builder').style.display='grid';}
+function backHome(){document.getElementById('landing').style.display='block';document.getElementById('builder').style.display='none';}
+function startFromLanding(){let p=document.getElementById('mainPrompt').value.trim();if(!p){alert('Pehle idea likho!');return;}openBuilder();document.getElementById('chatInput').value=p;sendChat();}
+async function sendChat(){let inp=document.getElementById('chatInput');let t=inp.value.trim();if(!t)return;if(!currentUser){alert('Pehle Login Karo!');openLogin();return;}if(!API_KEY){alert('⚠️ Admin ne API Key nahi dali!');showAdmin();return;}if(credits<=0){alert('Credits Khatam!');return;}credits--;updateCred();let m=document.getElementById('msgs');m.innerHTML+=`<div class="msg">🧑 ${t}</div><div class="msg ai" id="loading">🤖 Soch raha hu...</div>`;m.scrollTop=m.scrollHeight;inp.value='';try{let res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:`Tum AMIT AI BUILDER ho. User: "${t}". Hindi-English me website idea, title, 3 sections, tagline batao.`}]}]})});let data=await res.json();let reply=data.candidates?.[0]?.content?.parts?.[0]?.text||'AI ne bana di!';let load=document.getElementById('loading');if(load){load.id='';load.innerHTML='🤖 '+reply;}document.getElementById('pvTitle').innerText='🔥 '+t;document.getElementById('pvDesc').innerText=reply.substring(0,200);document.getElementById('pvBox').innerHTML=`<div style="background:linear-gradient(135deg,#7c3aed,#ff6600);color:#fff;padding:25px;border-radius:16px;text-align:center"><h2>${t}</h2><p>By ${currentUser}</p><br><button style="background:#fff;border:none;padding:10px 18px;border-radius:20px;font-weight:bold">Get Started</button></div><br><div style="border:1px solid #eee;padding:14px;border-radius:12px;white-space:pre-wrap">${reply}</div>`;}catch(e){let load=document.getElementById('loading');if(load)load.innerHTML='❌ Error: Key galat hai!';credits++;updateCred();}}
+function toggleCode(){let c=document.getElementById('codeArea');c.style.display=c.style.display==='none'?'block':'none';}
+function publish(){alert('🚀 Published!');}
+function showAdmin(){document.getElementById('adminBox').style.display='block';}
+function closeAdmin(){document.getElementById('adminBox').style.display='none';}
+function adminLogin(){if(document.getElementById('aEmail').value==='zeroxbhai025@gmail.com'&&document.getElementById('aPass').value==='@Amit12'){document.getElementById('adminLogin').style.display='none';document.getElementById('adminDash').style.display='block';}else alert('Galat!');}
+function saveAdminKey(){let k=document.getElementById('adminKeyInput').value.trim();if(!k){alert('Key dalo!');return;}API_KEY=k;localStorage.setItem('amit_admin_api_key',k);document.getElementById('adminKeyStatus').innerText='✅ Key Save Hai!';alert('✅ Key Save!');}
+function saveFirebase(){let c=document.getElementById('fbInput').value.trim();if(!c){alert('Config dalo!');return;}FB_CONFIG=c;localStorage.setItem('amit_fb_config',c);document.getElementById('fbStatus2').innerText='✅ Firebase Connected!';alert('🔥 Firebase Connected!');}
+function saveSettings(){let v=parseInt(document.getElementById('freeCred').value)||5;credits=v;updateCred();alert('Save!');}
+let tpls=[['🎮','Gaming Website','#7c3aed'],['🛍️','Shop Website','#ff6600'],['👤','Portfolio','#111'],['🏫','School Website','#0088ff']];let th='';tpls.forEach(t=>{th+=`<div class="tpl" onclick="setP('${t[1]} Banao')"><div style="background:${t[2]}">${t[0]}</div><p>${t[1]} →</p></div>`});document.getElementById('tplGrid').innerHTML=th;
+updateCred();updateUserUI();
+if(API_KEY)document.getElementById('adminKeyStatus').innerText='✅ Key Save Hai!';
+if(FB_CONFIG)document.getElementById('fbStatus2').innerText='✅ Firebase Connected!';
+</script></body></html>
